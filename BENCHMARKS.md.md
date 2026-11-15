@@ -1,28 +1,28 @@
-# Измерения NSH, Dash, Bash и Yash
+# Бенчмарки NSH, Dash, Zsh, Fish и Bash
 
-Скачайте предыдущий пакет из своего архива и соберите текущую версию из корня проекта. Скрипт tools/fetch-reference-shells извлекает закреплённый пакет Dash и собирает закреплённую версию Yash. Основной прогон сопоставляет старый упакованный NSH, проверяемую сборку NSH, Dash, Bash в POSIX-режиме и Yash в POSIX-режиме. Оболочки запускаются по очереди, первый запуск каждой прогреваемой нагрузки отбрасывается.
+![Медианы времени выполнения NSH, Dash, Zsh, Fish и Bash в миллисекундах](https://raw.githubusercontent.com/AdrescorGiti/NSH/main/benchmarks/shells.svg)
+
+[Результаты, версии и разброс](https://github.com/AdrescorGiti/NSH/blob/main/MANUALS/benchmarks/current.md) · [Сырые замеры и SHA-256](https://github.com/AdrescorGiti/NSH/blob/main/MANUALS/benchmarks/current.json)
+
+Соберите NSH и укажите пути к актуальным сборкам остальных оболочек. NSH из Arch-пакета можно извлечь в отдельный каталог и передать полученный ELF через `--nsh`.
 
 ~~~sh
 cargo build --locked --release
-tools/fetch-reference-shells
-mkdir -p .build/benchmark-baseline
-bsdtar -xf packages/nsh-0.2.0-1-x86_64.pkg.tar.zst -C .build/benchmark-baseline usr/bin/nsh
-python3 benchmarks/run.py --nsh target/release/nsh --cpu 10 --plugin-modes
+tools/fetch-benchmark-dash
+python3 benchmarks/run.py --nsh target/release/nsh \
+  --dash .build/current-shells/bin/dash --dash-version 0.5.13.6 \
+  --zsh /usr/bin/zsh --fish /usr/bin/fish --bash /usr/bin/bash \
+  --cpu 10 --skip-trace --output-dir .build/benchmarks
 ~~~
 
-Выберите разрешённый CPU или опустите `--cpu`. Укажите другие бинарники через `--baseline`, `--dash`, `--bash` и `--yash`. Если нужен только текущий результат против Dash, без сравнения релизов, передайте текущий NSH как `--baseline` и добавьте `--before-only`. Для подсчёта системных вызовов укажите `--strace`. Флаг `--skip-trace` оставляет замеры времени и памяти. `--samples`, `--cold-samples` и `--pty-samples` задают число повторов. Сценарии можно выбирать повторяемым `--only`. По умолчанию отчёт сохраняется в `.build/benchmarks/`. Путь и базовое имя меняются через `--output-dir` и `--report-stem`.
+Выберите доступный CPU или опустите `--cpu`. Количество повторов задают `--samples` и `--cold-samples`. Сценарии выбираются повторяемым `--only`. Для системных вызовов укажите `--strace`. Флаг `--skip-trace` оставляет замеры времени.
 
-Контрольные строки и статусы проверяются при каждом измерении. Нагрузки внутри оболочки включают встроенные команды, цикл и присваивания, подстановки с IFS и разбор без исполнения. Есть отдельные сценарии для арифметики, функций, подстановок команд, glob и перенаправлений. Также измерены 800 форматирований printf, исторические простой и сложный сценарии, 16 МиБ в пайплайне и по 100 запусков явного /usr/bin/true и cat через PATH. Пакетный NSH 0.1.0 вызывает внешнюю утилиту printf, а эталоны выполняют этот сценарий встроенной командой. Счётчики strace собираются отдельно от временных выборок.
+Все оболочки запускаются в общем окружении без пользовательской конфигурации. Сценарий считается успешным при совпадении статуса, stdout и stderr с эталонным результатом. Для несовместимого синтаксиса Fish используется эквивалентный нативный сценарий с той же работой и выводом, помеченный в отчёте. Для прогретых сценариев первый запуск отбрасывается. В отчёте указаны медиана и процентили p10–p90. Холодный запуск вытесняет страницы отдельной копии ELF и проверяет их через `mincore`. Общие библиотеки и кэши ядра могут оставаться прогретыми.
 
-Для холодного запуска каждый замер использует отдельную копию бинарника. POSIX_FADV_DONTNEED сбрасывает страницы этой копии после fsync, а mincore проверяет page cache до запуска. Общие библиотеки и кэши работающего ядра могут оставаться прогретыми. В PTY используется xterm-256color, изолированные домашние и XDG-каталоги. Заданный prompt подтверждает загрузку startup-файла в конфигурационном сценарии. Yash задаёт собственное короткое приглашение при старте без конфигурации. RSS и PSS считываются из smaps_rollup для ожидающей ввода оболочки.
+Стабильные версии сверены с официальными источниками. [Dash](https://kernel.googlesource.com/pub/scm/utils/dash/dash/+/refs/tags/v0.5.13.6) · [Zsh](https://www.zsh.org/pub/) · [Fish](https://github.com/fish-shell/fish-shell/releases/tag/4.9.3) · [Bash](https://ftp.gnu.org/gnu/bash/bash-5.3-patches/)
 
-## Отчёты
+SVG строится из сырых результатов:
 
-- [0.2.1](benchmarks/0.2.1.md) · [сырые замеры](benchmarks/0.2.1.json)
-- [0.2.0](benchmarks/0.2.0.md) · [0.1.1](benchmarks/0.1.1.md) · [0.1.0](benchmarks/0.1.0.md)
-
-Флаг `--plugin-modes` добавляет замеры трёх режимов Lua на PTY. В JSON сохраняются версии и хеши бинарников, параметры запуска, хеши сценариев, отдельные замеры и сведения об ошибках. SVG для главного README строится из этих выборок:
-
-```sh
-python3 benchmarks/dash_svg.py MANUALS/benchmarks/0.2.1.json benchmarks/dash.svg
-```
+~~~sh
+python3 benchmarks/shell_svg.py MANUALS/benchmarks/current.json benchmarks/shells.svg
+~~~

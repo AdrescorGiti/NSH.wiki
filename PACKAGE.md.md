@@ -1,9 +1,24 @@
 # Пакет Arch Linux и CachyOS
 
+## Установка из релиза
+
+Загрузите `nsh-0.2.1-2-x86_64.pkg.tar.zst` и `SHA256SUMS` в один каталог. Если `/usr/bin/nsh` уже существует, проверьте его владельца через `pacman -Qo /usr/bin/nsh`. Для обновления файл должен принадлежать пакету `nsh`. [Актуальный релиз](https://github.com/AdrescorGiti/NSH/releases/latest)
+
+Откройте каталог загрузки и выполните проверку перед установкой.
+
+~~~sh
+sha256sum --ignore-missing -c SHA256SUMS && sudo pacman -U -- ./nsh-0.2.1-2-x86_64.pkg.tar.zst
+nsh --version
+~~~
+
+Установка сохраняет текущую login shell. Смену оболочки входа выполняйте отдельно по [руководству](LOGIN.md).
+
+## Сборка и проверка пакета
+
 `tools/package-arch` формирует архив исходников из содержимого проекта, вычисляет SHA-256, подставляет его в PKGBUILD и использует чистый образ Arch Linux x86_64. Базовый образ закреплён по дайджесту, пакеты среды сборки берутся из Arch Linux Archive за 15 ноября 2026 года. `makepkg` запускается через `chroot --userspec=nshbuild:nshbuild` в чистом корне контейнера без монтирования каталогов хоста. Cargo загружает зависимости согласно `Cargo.lock` на стадии `prepare`. Стадии сборки и проверки используют `--frozen`.
 
 ```sh
-tools/package-arch packages/nsh-0.2.0-1-x86_64.pkg.tar.zst
+tools/package-arch
 ```
 
 Инструмент требует Docker, GNU tar, zstd и pacman для локального чтения метаданных. Полученный PKGBUILD и соседний архив исходников можно передать в отдельный чистый Arch chroot с установленными зависимостями сборки и запустить в нём `makepkg --verifysource`, затем `makepkg --cleanbuild --noconfirm` от обычного пользователя. Команды `pacman -Qip`, `pacman -Qlp`, локальные проверки конфликта и SHA-256 сохраняются в `logs/arch-package-inspect.log`.

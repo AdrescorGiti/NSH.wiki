@@ -1,6 +1,6 @@
 # Syntax colors
 
-Copy [the syntax-colors example](../examples/plugins/syntax-colors/) into the NSH configuration directory's `plugins/`
+Copy [the syntax-colors example](https://github.com/AdrescorGiti/NSH/tree/main/examples/plugins/syntax-colors) into the NSH configuration directory's `plugins/`
 directory. Enable it with `nsh plugin enable syntax-colors`.
 
 To customize a color, export one of `NSH_SYNTAX_COMMAND`, `NSH_SYNTAX_UNKNOWN`,

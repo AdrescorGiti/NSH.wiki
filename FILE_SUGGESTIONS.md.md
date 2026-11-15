@@ -1,6 +1,6 @@
 # File suggestions
 
-Copy [the file-suggestions example](../examples/plugins/file-suggestions/) into the NSH configuration directory's `plugins/`
+Copy [the file-suggestions example](https://github.com/AdrescorGiti/NSH/tree/main/examples/plugins/file-suggestions) into the NSH configuration directory's `plugins/`
 directory. Enable it with `nsh plugin enable file-suggestions`.
 
 Type a path prefix at the end of the line. The plugin chooses the shortest

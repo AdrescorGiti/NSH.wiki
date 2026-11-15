@@ -4,7 +4,7 @@
 
 ## Быстрый старт
 
-1. Установите пакет по [инструкции для Arch Linux и CachyOS](PACKAGE.md#установка-из-релиза).
+1. Выберите пакет для Arch Linux и CachyOS, Debian и Ubuntu либо Fedora, RHEL-совместимых систем и ROSA. [Установка из релиза](PACKAGE.md#установка-из-релиза)
 2. Запустите `nsh` в терминале. Для проверки отдельной команды выполните `nsh -c 'printf "%s\n" "NSH работает"'` из своей текущей оболочки.
 3. Откройте [настройки сеанса](CONFIG.md) или [установите готовый Lua-плагин](PLUGINS.md#подключение-примеров).
 
@@ -17,6 +17,6 @@
 | Написать Lua-плагин, команду, тему или провайдер редактора | [Туториал и Lua API](PLUGIN_API.md) |
 | Настроить готовые подсказки, подсветку и цветную тему | [File Suggestions](FILE_SUGGESTIONS.md), [Syntax Colors](SYNTAX_COLORS.md), [Aurora Theme](AURORA_THEME.md) |
 | Проверить метрики или сравнить сборки на своей машине | [Бенчмарки](BENCHMARKS.md), [методика профилирования](PERFORMANCE.md) |
-| Собрать Arch-пакет или проверить возврат к прежней оболочке | [Пакет Arch](PACKAGE.md), [login shell](LOGIN.md) |
+| Установить или собрать пакет, сменить оболочку входа | [Пакеты NSH](PACKAGE.md), [login shell](LOGIN.md) |
 | Проверить синтаксис POSIX, архитектуру и сборку | [POSIX](POSIX.md), [архитектура](ARCHITECTURE.md), [зависимости](DEPENDENCIES.md), [проверка сборки](IMPLEMENTATION.md) |
 | Открыть справку в терминале | `man nsh` или [исходник man-страницы](https://github.com/AdrescorGiti/NSH/blob/main/MANUALS/nsh.1) |
